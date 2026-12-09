@@ -26,6 +26,12 @@
     <string name="genre" translatable="false">Жанр</string>
     <string name="country" translatable="false">Страна</string>
     <string name="year" translatable="false">Год</string>
+    <string name="music_library" translatable="false">Медиатека</string>
+    <string name="new_playlist" translatable="false">Новый плейлист</string>
+    <string name="no_playlists" translatable="false">Вы не создали ни одного плейлиста</string>
+    <string name="empty_library" translatable="false">Ваша медиатека пуста</string>
+    <string name="favorites_tracks" translatable="false">Избранные треки</string>
+    <string name="playlists" translatable="false">Плейлисты</string>
 
 
 
