@@ -20,9 +20,10 @@
         android:id="@+id/tabLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:tabTextColor="@color/black"
-        app:tabSelectedTextColor="@color/black"
-        app:tabIndicatorColor="@color/black"/>
+        app:tabTextColor="@color/tab_text_color"
+        app:tabSelectedTextColor="@color/tab_text_color"
+        app:tabIndicatorColor="@color/indicator"
+        app:tabTextAppearance="@style/TabTextAppearance"/>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"

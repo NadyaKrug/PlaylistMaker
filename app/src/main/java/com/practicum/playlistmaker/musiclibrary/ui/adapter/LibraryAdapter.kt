@@ -11,8 +11,8 @@ class LibraryAdapter(activity: FragmentActivity): FragmentStateAdapter(activity)
 
     override fun createFragment(position: Int): Fragment {
         return when(position){
-            0-> FavoritesFragment()
-            else-> PlaylistFragment()
+            0-> FavoritesFragment.newInstance()
+            else-> PlaylistFragment.newInstance()
         }
     }
 }

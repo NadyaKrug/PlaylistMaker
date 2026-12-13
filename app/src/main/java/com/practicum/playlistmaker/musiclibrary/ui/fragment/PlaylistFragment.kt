@@ -14,5 +14,11 @@ class PlaylistFragment : Fragment(R.layout.fragment_playlist) {
         super.onViewCreated(view, savedInstanceState)
     }
 
+    companion object {
+        fun newInstance(): PlaylistFragment{
+            return PlaylistFragment()
+        }
+    }
+
 
 }

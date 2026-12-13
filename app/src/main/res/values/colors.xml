@@ -19,6 +19,9 @@
     <color name="update_text">@color/white</color>
     <color name="update">@color/black</color>
     <color name="playlist_text">@color/black</color>
+    <color name="tab_text_color">@color/black</color>
+    <color name="indicator">@color/black</color>
+
 
 
 

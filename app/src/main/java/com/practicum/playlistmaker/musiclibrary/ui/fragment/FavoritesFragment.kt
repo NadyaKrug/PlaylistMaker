@@ -15,4 +15,10 @@ class FavoritesFragment :  Fragment(R.layout.fragment_favorites) {
         super.onViewCreated(view, savedInstanceState)
     }
 
+    companion object {
+        fun newInstance(): FavoritesFragment {
+            return FavoritesFragment()
+        }
+    }
+
 }
