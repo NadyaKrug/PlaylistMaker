@@ -6,7 +6,7 @@ import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.main.ui.view_model.MainViewModel
-import com.practicum.playlistmaker.player.ui.activity.MusicActivity
+import com.practicum.playlistmaker.musiclibrary.ui.activity.MusicActivity
 import com.practicum.playlistmaker.search.ui.activity.SearchActivity
 import com.practicum.playlistmaker.settings.ui.activity.SettingsActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel

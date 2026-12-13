@@ -3,6 +3,7 @@
     <dimen name="layout_zero">0dp</dimen>
     <dimen name="track_corner_radius">2dp</dimen>
     <dimen name="time">4dp</dimen>
+    <dimen name="padding_mini">6dp</dimen>
     <dimen name="icon_padding">8dp</dimen>
     <dimen name="track_text">8dp</dimen>
     <dimen name="layout_medium">12dp</dimen>
@@ -15,6 +16,7 @@
     <dimen name="margin_play_button">30dp</dimen>
     <dimen name="track_image">45dp</dimen>
     <dimen name="add_playlist">51dp</dimen>
+    <dimen name="button_radius">54dp</dimen>
     <dimen name="layout_height">56dp</dimen>
     <dimen name="layout_for_height">61dp</dimen>
     <dimen name="track_height">61dp</dimen>

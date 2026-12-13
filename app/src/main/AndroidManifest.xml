@@ -25,7 +25,7 @@
             </intent-filter>
         </activity>
         
-        <activity android:name=".player.ui.activity.MusicActivity"
+        <activity android:name=".musiclibrary.ui.activity.MusicActivity"
             android:exported="false"/>
         <activity android:name=".search.ui.activity.SearchActivity"
             android:exported="false"/>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/search_bg"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:paddingHorizontal="@dimen/main_padding">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/new_playlist_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/layout_max"
+        android:backgroundTint="@color/update"
+        android:fontFamily="@font/ys_display_medium"
+        android:paddingStart="@dimen/icon_padding"
+        android:paddingTop="@dimen/padding_mini"
+        android:paddingEnd="@dimen/padding_mini"
+        android:paddingBottom="@dimen/padding_mini"
+        android:text="@string/new_playlist"
+        android:textAllCaps="false"
+        android:textColor="@color/update_text"
+        android:textSize="@dimen/artist_name"
+        app:cornerRadius="@dimen/button_radius"
+        />
+
+    <ImageView
+        android:id="@+id/placeholder_image"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="46dp"
+        android:src="@drawable/ic_nothing_found_120" />
+
+    <TextView
+        android:id="@+id/placeholder_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/main_padding"
+        android:fontFamily="@font/ys_display_medium"
+        android:gravity="center"
+        android:text="@string/no_playlists"
+        android:textColor="@color/error_text"
+        android:textSize="@dimen/text_error"
+        />
+
+</LinearLayout>
