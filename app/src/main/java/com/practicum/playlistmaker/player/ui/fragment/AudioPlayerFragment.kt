@@ -1,15 +1,17 @@
-package com.practicum.playlistmaker.player.ui.activity
+package com.practicum.playlistmaker.player.ui.fragment
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
@@ -21,11 +23,12 @@ import org.koin.core.parameter.parametersOf
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-class AudioPlayerActivity : AppCompatActivity() {
+class AudioPlayerFragment : Fragment(R.layout.activity_audio_player) {
 
-    private var previewUrl: String = ""
+    private var track: Track? = null
+
     private val viewModel by viewModel<PlayerViewModel> {
-        parametersOf(previewUrl)
+        parametersOf(track?.previewUrl.orEmpty())
     }
 
     private lateinit var playButton: ImageButton
@@ -38,45 +41,50 @@ class AudioPlayerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_audio_player)
+        track = arguments?.getTrackArg(ARG_TRACK)
+    }
 
-        val track = intent.getSerializableExtra("TRACK") as? Track
-        previewUrl = track?.previewUrl ?: ""
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        val toolbar = findViewById<Toolbar>(R.id.toolbar)
-        val cover = findViewById<ImageView>(R.id.cover)
-        val trackName = findViewById<TextView>(R.id.track_name)
-        val artistName = findViewById<TextView>(R.id.artist_name)
-        val durationValue = findViewById<TextView>(R.id.duration_value)
-        albumValue = findViewById(R.id.album_value)
-        albumGroup = findViewById(R.id.album_group)
-        yearValue = findViewById(R.id.year_value)
-        yearGroup = findViewById(R.id.year_group)
-        val genreValue = findViewById<TextView>(R.id.genre_value)
-        val countryValue = findViewById<TextView>(R.id.country_value)
-        playButton = findViewById(R.id.play_button)
-        playBackTime = findViewById(R.id.playback_time)
+        val toolbar = view.findViewById<Toolbar>(R.id.toolbar)
+        val cover = view.findViewById<ImageView>(R.id.cover)
+        val trackName = view.findViewById<TextView>(R.id.track_name)
+        val artistName = view.findViewById<TextView>(R.id.artist_name)
+        val durationValue = view.findViewById<TextView>(R.id.duration_value)
+        albumValue = view.findViewById(R.id.album_value)
+        albumGroup = view.findViewById(R.id.album_group)
+        yearValue = view.findViewById(R.id.year_value)
+        yearGroup = view.findViewById(R.id.year_group)
+        val genreValue = view.findViewById<TextView>(R.id.genre_value)
+        val countryValue = view.findViewById<TextView>(R.id.country_value)
+        playButton = view.findViewById(R.id.play_button)
+        playBackTime = view.findViewById(R.id.playback_time)
 
-        toolbar.setNavigationOnClickListener { finish() }
+        toolbar.setNavigationOnClickListener {
+            findNavController().navigateUp()
+        }
 
-        if (track != null) {
-            trackName.text = track.trackName
-            artistName.text = track.artistName
-            val millis = track.trackTimeMillis.toLongOrNull() ?: 0L
+        val currentTrack = track
+        if (currentTrack != null) {
+            trackName.text = currentTrack.trackName
+            artistName.text = currentTrack.artistName
+            val millis = currentTrack.trackTimeMillis.toLongOrNull() ?: 0L
             durationValue.text = SimpleDateFormat("mm:ss", Locale.getDefault()).format(millis)
-            albumGroup.isVisible = !track.collectionName.isNullOrEmpty()
-            if (albumGroup.isVisible) albumValue.text = track.collectionName
 
-            val year = track.getRealeasedDate()
+            albumGroup.isVisible = !currentTrack.collectionName.isNullOrEmpty()
+            if (albumGroup.isVisible) albumValue.text = currentTrack.collectionName
+
+            val year = currentTrack.getRealeasedDate()
             yearGroup.isVisible = (year != null)
             if (yearGroup.isVisible) yearValue.text = year
 
-            genreValue.text = track.primaryGenreName
-            countryValue.text = track.country
+            genreValue.text = currentTrack.primaryGenreName
+            countryValue.text = currentTrack.country
 
-            val pxRadius = dpToPx(8f, this)
+            val pxRadius = dpToPx(8f, requireContext())
             Glide.with(this)
-                .load(track.getCoverArtwork())
+                .load(currentTrack.getCoverArtwork())
                 .placeholder(R.drawable.ic_nothing_found_120)
                 .centerCrop()
                 .transform(RoundedCorners(pxRadius))
@@ -87,7 +95,7 @@ class AudioPlayerActivity : AppCompatActivity() {
             viewModel.playbackControl()
         }
 
-        viewModel.playerState.observe(this) { state ->
+        viewModel.playerState.observe(viewLifecycleOwner) { state ->
             renderState(state)
         }
     }
@@ -127,5 +135,21 @@ class AudioPlayerActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         viewModel.onPause()
+    }
+
+    companion object {
+        const val ARG_TRACK = "TRACK"
+
+        fun createArgs(track: Track): Bundle = Bundle().apply {
+            putSerializable(ARG_TRACK, track)
+        }
+    }
+}
+
+private fun Bundle.getTrackArg(key: String): Track? {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getSerializable(key, Track::class.java)
+    } else {
+        getSerializable(key) as? Track
     }
 }

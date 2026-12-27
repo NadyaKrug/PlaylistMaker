@@ -12,8 +12,6 @@
         android:id="@+id/search_toolbar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/layout_height"
-        app:navigationIcon="@drawable/ic_back"
-        app:navigationIconTint="@color/settings_icon"
         app:title="@string/search"
         app:titleTextColor="@color/settings_text" />
 
