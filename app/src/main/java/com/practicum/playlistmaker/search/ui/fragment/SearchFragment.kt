@@ -26,7 +26,7 @@ import com.practicum.playlistmaker.search.ui.SearchState
 import com.practicum.playlistmaker.search.ui.view_model.SearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SearchFragment : Fragment(R.layout.activity_search) {
+class SearchFragment : Fragment(R.layout.fragment_search) {
 
     private val viewModel by viewModel<SearchViewModel>()
 
@@ -212,10 +212,19 @@ class SearchFragment : Fragment(R.layout.activity_search) {
         return current
     }
 
+
+
+    override fun onResume() {
+        super.onResume()
+        isClickAllowed = true
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        isClickAllowed = true
         handler.removeCallbacksAndMessages(null)
     }
+
 
     companion object {
         private const val CLICK_DEBOUNCE_DELAY = 1000L

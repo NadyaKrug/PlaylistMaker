@@ -9,7 +9,7 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.musiclibrary.ui.adapter.LibraryAdapter
 
-class MusicFragment : Fragment(R.layout.activity_music) {
+class MusicFragment : Fragment(R.layout.fragment_music) {
 
     private var tabMediator: TabLayoutMediator? = null
 

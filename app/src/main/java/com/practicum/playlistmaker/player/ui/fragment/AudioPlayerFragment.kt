@@ -9,6 +9,8 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -46,6 +48,19 @@ class AudioPlayerFragment : Fragment(R.layout.activity_audio_player) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val contentLayout = view.findViewById<View>(R.id.player_content)
+        val initialBottomPadding = contentLayout.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            contentLayout.setPadding(
+                contentLayout.paddingLeft,
+                contentLayout.paddingTop,
+                contentLayout.paddingRight,
+                initialBottomPadding + systemBars.bottom
+            )
+            insets
+        }
 
         val toolbar = view.findViewById<Toolbar>(R.id.toolbar)
         val cover = view.findViewById<ImageView>(R.id.cover)
