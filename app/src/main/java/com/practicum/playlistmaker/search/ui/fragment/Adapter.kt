@@ -1,10 +1,9 @@
-package com.practicum.playlistmaker.search.ui.activity
+package com.practicum.playlistmaker.search.ui.fragment
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.search.ui.activity.ViewHolder
 import com.practicum.playlistmaker.search.domain.model.Track
 
 class Adapter(private val onTrackClickListener: (Track) -> Unit) : RecyclerView.Adapter<ViewHolder>() {

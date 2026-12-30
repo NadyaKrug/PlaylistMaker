@@ -1,6 +1,6 @@
-package com.practicum.playlistmaker.search.ui.activity
+package com.practicum.playlistmaker.search.ui.fragment
 
-import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -14,18 +14,19 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.appbar.MaterialToolbar
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.player.ui.activity.AudioPlayerActivity
+import com.practicum.playlistmaker.player.ui.fragment.AudioPlayerFragment
+import com.practicum.playlistmaker.search.domain.model.Track
 import com.practicum.playlistmaker.search.ui.SearchState
 import com.practicum.playlistmaker.search.ui.view_model.SearchViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class SearchActivity : AppCompatActivity() {
+class SearchFragment : Fragment(R.layout.fragment_search) {
 
     private val viewModel by viewModel<SearchViewModel>()
 
@@ -41,59 +42,43 @@ class SearchActivity : AppCompatActivity() {
     private var isClickAllowed = true
     private val handler = Handler(Looper.getMainLooper())
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_search)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        historyLayout = findViewById(R.id.history_layout)
-        val historyRecyclerView = findViewById<RecyclerView>(R.id.history_recycler_view)
-        val clearHistoryButton = findViewById<Button>(R.id.clear_history_button)
-        editText = findViewById(R.id.search_edit_text)
-        val clear = findViewById<ImageView>(R.id.clear_icon)
-        val toolBar = findViewById<MaterialToolbar>(R.id.search_toolbar)
-        recyclerView = findViewById<RecyclerView>(R.id.track_recycler_view)
-        placeholderNothingFound = findViewById<View>(R.id.nothing_found)
-        placeholderServerError = findViewById<View>(R.id.server_error)
-        val refreshButton = findViewById<Button>(R.id.refresh_button)
-        progressBar = findViewById(R.id.progressBar)
+        historyLayout = view.findViewById(R.id.history_layout)
+        val historyRecyclerView = view.findViewById<RecyclerView>(R.id.history_recycler_view)
+        val clearHistoryButton = view.findViewById<Button>(R.id.clear_history_button)
+        editText = view.findViewById(R.id.search_edit_text)
+        val clear = view.findViewById<ImageView>(R.id.clear_icon)
+        recyclerView = view.findViewById(R.id.track_recycler_view)
+        placeholderNothingFound = view.findViewById(R.id.nothing_found)
+        placeholderServerError = view.findViewById(R.id.server_error)
+        val refreshButton = view.findViewById<Button>(R.id.refresh_button)
+        progressBar = view.findViewById(R.id.progressBar)
 
         searchAdapter = Adapter { track ->
-            if (clickDebounce()) {
-                viewModel.addTrackToHistory(track)
-                val intent = Intent(this, AudioPlayerActivity::class.java).apply {
-                    putExtra("TRACK", track)
-                }
-                startActivity(intent)
-            }
+            openPlayer(track)
         }
 
         historyAdapter = Adapter { track ->
-            if (clickDebounce()) {
-                viewModel.addTrackToHistory(track)
-                val intent = Intent(this, AudioPlayerActivity::class.java).apply {
-                    putExtra("TRACK", track)
-                }
-                startActivity(intent)
-            }
+            openPlayer(track)
         }
 
-        recyclerView.layoutManager = LinearLayoutManager(this)
+        val appContext = requireContext()
+        recyclerView.layoutManager = LinearLayoutManager(appContext)
         recyclerView.adapter = searchAdapter
 
-        historyRecyclerView.layoutManager = LinearLayoutManager(this)
+        historyRecyclerView.layoutManager = LinearLayoutManager(appContext)
         historyRecyclerView.adapter = historyAdapter
 
-        viewModel.observeState().observe(this) { state ->
+        viewModel.observeState().observe(viewLifecycleOwner) { state ->
             renderState(state)
-        }
-
-        toolBar.setNavigationOnClickListener {
-            finish()
         }
 
         clear.setOnClickListener {
             editText.setText("")
-            val inputMethodManager = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+            val inputMethodManager =
+                appContext.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             inputMethodManager?.hideSoftInputFromWindow(editText.windowToken, 0)
             viewModel.loadHistory()
         }
@@ -121,6 +106,7 @@ class SearchActivity : AppCompatActivity() {
                     viewModel.searchDebounce(text)
                 }
             }
+
             override fun afterTextChanged(s: Editable?) {}
         }
 
@@ -146,6 +132,14 @@ class SearchActivity : AppCompatActivity() {
         }
     }
 
+    private fun openPlayer(track: Track) {
+        if (clickDebounce()) {
+            viewModel.addTrackToHistory(track)
+            val args = AudioPlayerFragment.createArgs(track)
+            findNavController().navigate(R.id.action_searchFragment_to_audioPlayerFragment, args)
+        }
+    }
+
     private fun renderState(state: SearchState) {
         when (state) {
             is SearchState.Loading -> {
@@ -155,6 +149,7 @@ class SearchActivity : AppCompatActivity() {
                 placeholderServerError.isVisible = false
                 historyLayout.isVisible = false
             }
+
             is SearchState.Content -> {
                 progressBar.isVisible = false
                 recyclerView.isVisible = true
@@ -166,6 +161,7 @@ class SearchActivity : AppCompatActivity() {
                 searchAdapter.tracks.addAll(state.tracks)
                 searchAdapter.notifyDataSetChanged()
             }
+
             is SearchState.Empty -> {
                 progressBar.isVisible = false
                 recyclerView.isVisible = false
@@ -176,6 +172,7 @@ class SearchActivity : AppCompatActivity() {
                 searchAdapter.tracks.clear()
                 searchAdapter.notifyDataSetChanged()
             }
+
             is SearchState.Error -> {
                 progressBar.isVisible = false
                 recyclerView.isVisible = false
@@ -186,6 +183,7 @@ class SearchActivity : AppCompatActivity() {
                 searchAdapter.tracks.clear()
                 searchAdapter.notifyDataSetChanged()
             }
+
             is SearchState.History -> {
                 progressBar.isVisible = false
                 recyclerView.isVisible = false
@@ -214,8 +212,21 @@ class SearchActivity : AppCompatActivity() {
         return current
     }
 
-    companion object {
 
+
+    override fun onResume() {
+        super.onResume()
+        isClickAllowed = true
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        isClickAllowed = true
+        handler.removeCallbacksAndMessages(null)
+    }
+
+
+    companion object {
         private const val CLICK_DEBOUNCE_DELAY = 1000L
     }
 }

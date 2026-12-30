@@ -1,57 +1,65 @@
 package com.practicum.playlistmaker.main.ui.activity
 
-import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
-import android.widget.Button
+import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.main.ui.view_model.MainViewModel
-import com.practicum.playlistmaker.musiclibrary.ui.activity.MusicActivity
-import com.practicum.playlistmaker.search.ui.activity.SearchActivity
-import com.practicum.playlistmaker.settings.ui.activity.SettingsActivity
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : AppCompatActivity() {
 
-    private val viewModel by viewModel<MainViewModel>()
-
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val searchButton = findViewById<Button>(R.id.search_button)
-        val musicButton = findViewById<Button>(R.id.music_button)
-        val settingsButton = findViewById<Button>(R.id.settings_button)
+        val rootView = findViewById<View>(R.id.main_root)
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
 
-        searchButton.setOnClickListener {
-            viewModel.onSearchClicked()
-        }
+        val bottomNavigationView = findViewById<BottomNavigationView>(R.id.bottom_navigation_view)
+        val bottomNavDivider = findViewById<View>(R.id.bottom_nav_divider)
 
-        musicButton.setOnClickListener {
-            viewModel.onMediaLibraryClicked()
-        }
-
-        settingsButton.setOnClickListener {
-            viewModel.onSettingsClicked()
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            insets
         }
 
-        viewModel.navigateToSearch.observe(this) {
-            if (it != null) {
-                startActivity(Intent(this, SearchActivity::class.java))
-                viewModel.onSearchNavigated()
-            }
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNavigationView) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, 0, 0, systemBars.bottom)
+            insets
         }
-        viewModel.navigateToSettings.observe(this) {
-            if (it != null) {
-                startActivity(Intent(this, SettingsActivity::class.java))
-                viewModel.onSettingsNavigated()
-            }
-        }
-        viewModel.navigateToMediaLibrary.observe(this) {
-            if (it != null) {
-                startActivity(Intent(this, MusicActivity::class.java))
-                viewModel.onMediaLibraryNavigated()
-            }
+
+        val navColors = ColorStateList(
+            arrayOf(
+                intArrayOf(android.R.attr.state_checked),
+                intArrayOf()
+            ),
+            intArrayOf(
+                ContextCompat.getColor(this, R.color.blue),
+                ContextCompat.getColor(this, R.color.settings_text)
+            )
+        )
+        bottomNavigationView.itemIconTintList = navColors
+        bottomNavigationView.itemTextColor = navColors
+
+        bottomNavigationView.setupWithNavController(navController)
+
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            val showBottomNav = destination.id != R.id.audioPlayerFragment
+            bottomNavigationView.isVisible = showBottomNav
+            bottomNavDivider.isVisible = showBottomNav
         }
     }
 }
